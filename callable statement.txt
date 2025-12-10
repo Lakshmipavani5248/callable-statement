@@ -1,0 +1,127 @@
+1) Insert Employee using Procedure
+
+-------- SQL Stored Procedure ---------- 
+DELIMITER //
+CREATE PROCEDURE insertEmp(
+    IN p_id INT,
+    IN p_name VARCHAR(50),
+    IN p_salary DOUBLE
+)
+BEGIN
+    INSERT INTO employee(id, name, salary) VALUES(p_id, p_name, p_salary);
+END //
+DELIMITER ;
+
+
+---- Java Code (CallableStatement) -----
+
+import java.sql.*;
+
+public class CallInsert {
+    public static void main(String[] args) throws Exception {
+        
+        Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/javabatch", "root", "root");
+
+        CallableStatement cs = con.prepareCall("{call insertEmp(?,?,?)}");
+
+        cs.setInt(1, 101);
+        cs.setString(2, "Pavan");
+        cs.setDouble(3, 50000);
+
+        cs.execute();
+        System.out.println("Employee inserted successfully!");
+    }
+}
+
+
+2) Withdraw Amount (ATM Example) 
+
+------ SQL Stored Procedure -----
+
+DELIMITER //
+CREATE PROCEDURE withdrawAmt(
+    IN p_acno VARCHAR(20),
+    IN p_amount DOUBLE,
+    OUT p_message VARCHAR(50)
+)
+BEGIN
+    UPDATE account 
+    SET balance = balance - p_amount
+    WHERE acc_no = p_acno;
+
+    SET p_message = 'Withdrawal Successful';
+END //
+DELIMITER ;
+
+CREATE PROCEDURE withdrawAmt(
+    IN p_acno VARCHAR(20),
+    IN p_amount DOUBLE,
+    OUT p_message VARCHAR(50)
+)
+BEGIN
+    UPDATE account 
+    SET balance = balance - p_amount
+    WHERE acc_no = p_acno;
+
+    SET p_message = 'Withdrawal Successful';
+END //
+DELIMITER ;
+
+
+--Java Code--
+
+import java.sql.*;
+
+public class Withdraw {
+    public static void main(String[] args) throws Exception {
+
+        Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/javabatch", "root", "root");
+
+        CallableStatement cs = con.prepareCall("{call withdrawAmt(?,?,?)}");
+
+        cs.setString(1, "AC1001");
+        cs.setDouble(2, 1000);
+        cs.registerOutParameter(3, Types.VARCHAR);
+
+        cs.execute();
+        System.out.println(cs.getString(3));
+    }
+}
+
+
+3) Stored Procedure Returning ResultSet
+----SQL Stored Procedure----
+
+
+DELIMITER //
+CREATE PROCEDURE getAllEmp()
+BEGIN
+    SELECT * FROM employee;
+END //
+DELIMITER ;
+
+
+--Java Code---
+
+import java.sql.*;
+
+public class GetEmp {
+    public static void main(String[] args) throws Exception {
+
+        Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/javabatch", "root", "root");
+
+        CallableStatement cs = con.prepareCall("{call getAllEmp()}");
+
+        ResultSet rs = cs.executeQuery();
+
+        while(rs.next()){
+            System.out.println(rs.getInt(1) + "  " + rs.getString(2) + "  " + rs.getDouble(3));
+        }
+    }
+}
+
+
+
